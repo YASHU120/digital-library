@@ -1,0 +1,227 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Digital Library</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#eef2f7;
+}
+
+header{
+background:#222;
+color:white;
+padding:15px;
+text-align:center;
+font-size:24px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin-bottom:20px;
+border-radius:10px;
+box-shadow:0 3px 8px rgba(0,0,0,0.2);
+}
+
+input,select{
+padding:10px;
+margin:5px;
+width:45%;
+}
+
+button{
+padding:10px 15px;
+border:none;
+background:#0077ff;
+color:white;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0059c7;
+}
+
+li{
+list-style:none;
+background:#f2f2f2;
+margin:6px;
+padding:10px;
+border-radius:6px;
+display:flex;
+justify-content:space-between;
+}
+
+.admin{
+background:#ffe8e8;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>📚 AI Digital Library</header>
+
+<div class="container">
+
+<div class="card">
+
+<h3>🔎 Search Books</h3>
+
+<input id="search" placeholder="Search book..." onkeyup="filterBooks()">
+
+<select id="category" onchange="filterBooks()">
+<option value="All">All</option>
+<option value="Math">Math</option>
+<option value="Science">Science</option>
+<option value="Programming">Programming</option>
+<option value="History">History</option>
+</select>
+
+</div>
+
+<div class="card">
+
+<h3>📚 Book Library</h3>
+
+<ul id="bookList"></ul>
+
+</div>
+
+<div class="card">
+
+<h3>🤖 AI Book Recommendation</h3>
+
+<p id="recommend"></p>
+
+<button onclick="recommendBook()">Recommend Book</button>
+
+</div>
+
+<div class="card admin">
+
+<h3>👨‍💻 Admin Dashboard</h3>
+
+<input id="newBook" placeholder="Book Name">
+
+<select id="newCategory">
+<option>Math</option>
+<option>Science</option>
+<option>Programming</option>
+<option>History</option>
+</select>
+
+<button onclick="uploadBook()">📤 Upload Book</button>
+
+</div>
+
+</div>
+
+<script>
+
+let books = JSON.parse(localStorage.getItem("books")) || [
+{name:"Algebra Basics",category:"Math"},
+{name:"Physics Fundamentals",category:"Science"},
+{name:"JavaScript Guide",category:"Programming"},
+{name:"World History",category:"History"}
+];
+
+function saveBooks(){
+localStorage.setItem("books",JSON.stringify(books));
+}
+
+function displayBooks(list){
+
+let ul=document.getElementById("bookList");
+
+ul.innerHTML="";
+
+list.forEach((b,i)=>{
+
+let li=document.createElement("li");
+
+li.innerHTML=
+b.name+" ("+b.category+")"+
+'<button onclick="downloadBook('+i+')">Download</button>';
+
+ul.appendChild(li);
+
+});
+
+}
+
+function filterBooks(){
+
+let search=document.getElementById("search").value.toLowerCase();
+
+let cat=document.getElementById("category").value;
+
+let filtered=books.filter(b=>{
+
+let nameMatch=b.name.toLowerCase().includes(search);
+
+let catMatch=(cat==="All"||b.category===cat);
+
+return nameMatch && catMatch;
+
+});
+
+displayBooks(filtered);
+
+}
+
+function uploadBook(){
+
+let name=document.getElementById("newBook").value;
+
+let cat=document.getElementById("newCategory").value;
+
+if(name==="") return;
+
+books.push({name:name,category:cat});
+
+saveBooks();
+
+displayBooks(books);
+
+document.getElementById("newBook").value="";
+
+alert("Book Uploaded!");
+
+}
+
+function downloadBook(i){
+
+alert("Downloading "+books[i].name);
+
+}
+
+function recommendBook(){
+
+let random=books[Math.floor(Math.random()*books.length)];
+
+document.getElementById("recommend").innerText=
+"📖 You should read: "+random.name+" ("+random.category+")";
+
+}
+
+displayBooks(books);
+
+</script>
+
+</body>
+</html>
+```
